@@ -248,8 +248,8 @@ def calculate_finance(project_type, capacity, hours, capex_input, mechanism_pric
         self_kwh = annual_generation_kwh * self_ratio
         export_kwh = annual_generation_kwh - self_kwh
         
-        # 逻辑修复：增量光伏项目的“余电上网”部分，80%享受机制电价，20%走现货
-        mechanism_kwh = export_kwh * 0.8
+        # 逻辑修复：增量光伏项目的“余电上网”部分，70%享受机制电价（分布式上限，集中式60%），30%走现货
+        mechanism_kwh = export_kwh * 0.7
         market_kwh = export_kwh * 0.2
         
         annual_revenue_yuan = (self_kwh * self_use_price) + (mechanism_kwh * mechanism_price) + (market_kwh * market_price)
@@ -333,7 +333,7 @@ def build_markdown_report(project_type, capacity_str, project_location, selected
         f"\n**2. 现货偏差罚金的传导与隔断**",
         f"增量光伏上网将面临“两个细则”的严苛考核。合同中切忌包揽所有偏差责任，必须明确：因园区业主自身设备突发故障、非计划性限产引发负荷剧烈震荡，从而导致的发电与用电偏差罚款，对应的辅助服务分摊金应无条件向业主方追偿。",
         f"\n**3. 余电上网机制电价锁定策略**",
-        f"本项目已严格采用湖南省现行政策测算，即余电上网部分的 80% 享受机制电价。实务操作中，法务及商务团队需优先协助项目公司完成竞价指标的获取，这是抵御现货批发市场负电价的唯一“压舱石”。"
+        f"本项目已严格采用湖南省现行政策测算，即余电上网部分的 70% 享受机制电价（分布式上限，集中式60%；公示口径待正式发文）。实务操作中，法务及商务团队需优先协助项目公司完成竞价指标的获取，这是抵御现货批发市场负电价的唯一“压舱石”。"
     ])
         
     return "\n".join(report_lines)
@@ -396,7 +396,7 @@ def main():
                 hours = st.number_input("首年等效利用小时数 (h)", value=float(get_default_hours(project_type)), step=10.0)
                 capex_input = st.number_input("单位投资 (万元/MW)", value=float(get_default_capex(project_type)), step=10.0)
                 
-            mechanism_price = st.number_input("增量光伏项目上网电量的80%享受机制电价 (元/kWh)", value=0.32, step=0.01)
+            mechanism_price = st.number_input("增量光伏项目上网电量的70%享受机制电价 (元/kWh，湖南本轮出清价0.230，公示口径待发文)", value=0.230, step=0.01)
             market_price = st.number_input("现货节点/余电电价 (元/kWh)", value=0.25, step=0.01)
             self_use_price = st.number_input("自发自用替代电价 (元/kWh)", value=0.65, step=0.01)
             
@@ -496,7 +496,7 @@ def main():
             st.success(f"**结构评价 (按电量分成)**：按 {share_vol}万度基准 与 {share_price}元单价 联动的分成模式相对稳健，让资产端与业主的利益实现风险共担。但仍需防范业主方因非计划停产导致的用电量悬崖式下跌引发的纠纷。")
 
         st.markdown("""
-        * **余电上网政策红利锁定**：模型已严格植入“增量光伏项目上网电量的80%享受机制电价”的结算底座。商务端须不遗余力确保项目获批该政策指标，这是对冲现货批发市场负电价的最后护城河。
+        * **余电上网政策红利锁定**：模型已严格植入“增量光伏项目上网电量的70%享受机制电价（分布式上限，集中式60%）”的结算底座。商务端须不遗余力确保项目获批该政策指标，这是对冲现货批发市场负电价的最后护城河。
         * **偏差罚金追偿权**：现货环境下的不平衡资金及偏差考核罚款不可由管理方单方面兜底。对因园区用电负荷异常震荡导致的偏差罚单，需在协议中明确业主的过错赔偿与分摊责任边界。
         """)
 
